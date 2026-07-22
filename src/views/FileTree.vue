@@ -59,16 +59,25 @@
         v-for="item in sortedItems"
         :key="item.path"
         class="file-item"
-        :class="{ disabled: item.type === 'file' && !item.name.endsWith('.md') }"
+        :class="{ disabled: item.type === 'file' && !item.name.endsWith('.md') && !isImage(item.name) }"
         @click="handleClick(item)"
       >
-        <span class="file-icon">{{ item.type === 'dir' ? '📁' : item.name.endsWith('.md') ? '📄' : '·' }}</span>
+        <span class="file-icon">{{ item.type === 'dir' ? '📁' : isImage(item.name) ? '🖼️' : item.name.endsWith('.md') ? '📄' : '·' }}</span>
         <span class="file-name">{{ item.name }}</span>
         <button class="copy-btn" @click.stop="copyPath(item.path)" :title="item.path">
           {{ copiedPath === item.path ? '✓' : '⎘' }}
         </button>
       </li>
     </ul>
+
+    <ImageLightbox
+      v-if="lightboxSrc || lightboxLoading || lightboxError"
+      :src="lightboxSrc"
+      :file-name="lightboxName"
+      :loading="lightboxLoading"
+      :error="lightboxError"
+      @close="closeLightbox"
+    />
   </div>
 </template>
 
@@ -77,6 +86,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useStorage } from '../composables/useStorage.js'
 import { useGitProvider } from '../composables/useGitProvider.js'
+import ImageLightbox from './ImageLightbox.vue'
 
 const router = useRouter()
 
@@ -89,6 +99,9 @@ function handleBack() {
 }
 const route = useRoute()
 const storage = useStorage()
+
+const IMAGE_EXT = /\.(png|jpe?g|gif|webp|svg|bmp|ico)$/i
+const isImage = (name) => IMAGE_EXT.test(name)
 
 const items = ref([])
 const showNew = ref(false)
@@ -197,6 +210,38 @@ function copyPath(path) {
   setTimeout(() => { copiedPath.value = '' }, 1500)
 }
 
+// 图片预览 Lightbox
+const lightboxSrc = ref('')
+const lightboxName = ref('')
+const lightboxLoading = ref(false)
+const lightboxError = ref('')
+
+async function openLightbox(item) {
+  lightboxLoading.value = true
+  lightboxError.value = ''
+  lightboxName.value = item.name
+  try {
+    const { getFileBlob } = useGitProvider(storage.getPlatform(), storage.getToken())
+    const blob = await getFileBlob(route.params.owner, route.params.repo, item.path)
+    lightboxSrc.value = URL.createObjectURL(blob)
+  } catch (e) {
+    if (e.message === 'UNAUTHORIZED') {
+      router.push('/setup')
+      return
+    }
+    lightboxError.value = '加载失败：' + e.message
+  } finally {
+    lightboxLoading.value = false
+  }
+}
+
+function closeLightbox() {
+  if (lightboxSrc.value) URL.revokeObjectURL(lightboxSrc.value)
+  lightboxSrc.value = ''
+  lightboxName.value = ''
+  lightboxError.value = ''
+}
+
 const pathSegments = computed(() =>
   currentPath.value ? currentPath.value.split('/') : []
 )
@@ -235,6 +280,7 @@ async function loadContents(path) {
 }
 
 function navigateTo(path) {
+  closeLightbox()
   currentPath.value = path
   loadContents(path)
 }
@@ -244,6 +290,8 @@ function handleClick(item) {
     navigateTo(item.path)
   } else if (item.name.endsWith('.md')) {
     router.push(`/repo/${route.params.owner}/${route.params.repo}/file/${item.path}`)
+  } else if (isImage(item.name)) {
+    openLightbox(item)
   }
 }
 
