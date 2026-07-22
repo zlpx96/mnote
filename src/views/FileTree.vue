@@ -82,7 +82,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useStorage } from '../composables/useStorage.js'
 import { useGitProvider } from '../composables/useGitProvider.js'
@@ -302,6 +302,8 @@ function handleClick(item) {
 }
 
 onMounted(() => loadContents(''))
+
+onBeforeUnmount(() => closeLightbox())
 </script>
 
 <style scoped>
