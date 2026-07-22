@@ -217,6 +217,13 @@ const lightboxLoading = ref(false)
 const lightboxError = ref('')
 let lightboxToken = 0
 
+function setLightboxSrc(url) {
+  if (lightboxSrc.value && lightboxSrc.value !== url) {
+    URL.revokeObjectURL(lightboxSrc.value)
+  }
+  lightboxSrc.value = url
+}
+
 async function openLightbox(item) {
   const token = ++lightboxToken
   lightboxLoading.value = true
@@ -226,14 +233,24 @@ async function openLightbox(item) {
     const { getFileBlob } = useGitProvider(storage.getPlatform(), storage.getToken())
     const blob = await getFileBlob(route.params.owner, route.params.repo, item.path)
     if (token !== lightboxToken) return  // 已关闭或已打开新图，丢弃本次结果
-    lightboxSrc.value = URL.createObjectURL(blob)
+    setLightboxSrc(URL.createObjectURL(blob))
   } catch (e) {
     if (token !== lightboxToken) return  // 已关闭，丢弃错误
     if (e.message === 'UNAUTHORIZED') {
       router.push('/setup')
       return
     }
-    lightboxError.value = '加载失败：' + e.message
+    if (e.message.startsWith('RATE_LIMIT:')) {
+      const ts = e.message.split(':')[1]
+      if (ts === '0') {
+        lightboxError.value = '请求过于频繁，请稍后再试'
+      } else {
+        const reset = new Date(parseInt(ts) * 1000)
+        lightboxError.value = `API 限流，请在 ${reset.toLocaleTimeString()} 后重试`
+      }
+    } else {
+      lightboxError.value = '加载失败：' + e.message
+    }
   } finally {
     if (token === lightboxToken) lightboxLoading.value = false
   }
@@ -241,8 +258,7 @@ async function openLightbox(item) {
 
 function closeLightbox() {
   lightboxToken++  // 使任何在途请求失效
-  if (lightboxSrc.value) URL.revokeObjectURL(lightboxSrc.value)
-  lightboxSrc.value = ''
+  setLightboxSrc('')
   lightboxName.value = ''
   lightboxLoading.value = false
   lightboxError.value = ''
