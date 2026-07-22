@@ -21,6 +21,22 @@ function _headers(platform, token) {
   }
 }
 
+const MIME_BY_EXT = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  gif: 'image/gif',
+  webp: 'image/webp',
+  svg: 'image/svg+xml',
+  bmp: 'image/bmp',
+  ico: 'image/x-icon',
+}
+
+function extToMime(name) {
+  const m = name.toLowerCase().match(/\.([a-z0-9]+)$/)
+  return m ? (MIME_BY_EXT[m[1]] || null) : null
+}
+
 export function useGitProvider(platform, token) {
   const BASE = _base(platform)
   const headers = _headers(platform, token)
@@ -98,6 +114,40 @@ export function useGitProvider(platform, token) {
     return data.sha
   }
 
+  async function getFileBlob(owner, repo, path) {
+    if (platform === 'gitee') {
+      // Gitee 只返回 JSON 包裹的 base64，res.blob() 会拿到 JSON 文本，需手动解码
+      const url = `${BASE}/repos/${owner}/${repo}/contents/${path}?access_token=${token}`
+      const res = await fetch(url, { headers })
+      if (res.status === 401) throw new Error('UNAUTHORIZED')
+      if (res.status === 403 || res.status === 429) throw new Error('RATE_LIMIT:0')
+      if (res.status === 404) throw new Error('Failed to get file: 404')
+      if (!res.ok) throw new Error(`Failed to get file: ${res.status}`)
+      const data = await res.json()
+      const binary = atob(data.content.replace(/\n/g, ''))
+      const bytes = Uint8Array.from(binary, c => c.charCodeAt(0))
+      const mime = extToMime(path)
+      return mime ? new Blob([bytes], { type: mime }) : new Blob([bytes])
+    }
+    // GitHub: 用 raw Accept 直接拿原始字节，不走 base64
+    const url = `${BASE}/repos/${owner}/${repo}/contents/${path}`
+    const ghHeaders = { ...headers, Accept: 'application/vnd.github.raw' }
+    const res = await fetch(url, { headers: ghHeaders })
+    if (res.status === 401) throw new Error('UNAUTHORIZED')
+    if (res.status === 403 || res.status === 429) {
+      const data = await res.clone().json().catch(() => ({}))
+      const msg = data.message || ''
+      if (msg.includes('rate limit')) {
+        const reset = res.headers.get('X-RateLimit-Reset')
+        throw new Error(`RATE_LIMIT:${reset}`)
+      }
+      throw new Error('RATE_LIMIT:0')
+    }
+    if (res.status === 404) throw new Error('Failed to get file: 404')
+    if (!res.ok) throw new Error(`Failed to get file: ${res.status}`)
+    return await res.blob()
+  }
+
   async function _writeFile(owner, repo, path, base64Content, sha, message) {
     const body = { message, content: base64Content }
     if (sha) body.sha = sha
@@ -145,5 +195,5 @@ export function useGitProvider(platform, token) {
     return data.map(r => ({ full_name: r.full_name, description: r.description, private: r.private }))
   }
 
-  return { validateToken, searchRepos, getUserRepos, getContents, getFileContent, putFile, getFileSha, uploadFile }
+  return { validateToken, searchRepos, getUserRepos, getContents, getFileContent, putFile, getFileSha, uploadFile, getFileBlob }
 }
