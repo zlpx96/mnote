@@ -215,30 +215,36 @@ const lightboxSrc = ref('')
 const lightboxName = ref('')
 const lightboxLoading = ref(false)
 const lightboxError = ref('')
+let lightboxToken = 0
 
 async function openLightbox(item) {
+  const token = ++lightboxToken
   lightboxLoading.value = true
   lightboxError.value = ''
   lightboxName.value = item.name
   try {
     const { getFileBlob } = useGitProvider(storage.getPlatform(), storage.getToken())
     const blob = await getFileBlob(route.params.owner, route.params.repo, item.path)
+    if (token !== lightboxToken) return  // 已关闭或已打开新图，丢弃本次结果
     lightboxSrc.value = URL.createObjectURL(blob)
   } catch (e) {
+    if (token !== lightboxToken) return  // 已关闭，丢弃错误
     if (e.message === 'UNAUTHORIZED') {
       router.push('/setup')
       return
     }
     lightboxError.value = '加载失败：' + e.message
   } finally {
-    lightboxLoading.value = false
+    if (token === lightboxToken) lightboxLoading.value = false
   }
 }
 
 function closeLightbox() {
+  lightboxToken++  // 使任何在途请求失效
   if (lightboxSrc.value) URL.revokeObjectURL(lightboxSrc.value)
   lightboxSrc.value = ''
   lightboxName.value = ''
+  lightboxLoading.value = false
   lightboxError.value = ''
 }
 
