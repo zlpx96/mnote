@@ -145,7 +145,12 @@ export function useGitProvider(platform, token) {
     }
     if (res.status === 404) throw new Error('Failed to get file: 404')
     if (!res.ok) throw new Error(`Failed to get file: ${res.status}`)
-    return await res.blob()
+    // GitHub raw 端点返回的 Content-Type 是 application/vnd.github.raw（非图片 MIME），
+    // res.blob() 会带上这个错误类型，导致 <img> 拒绝渲染 SVG（手机浏览器尤甚）。
+    // 用 arrayBuffer 拿原始字节，再按扩展名显式设置正确 MIME。
+    const buffer = await res.arrayBuffer()
+    const mime = extToMime(path)
+    return mime ? new Blob([buffer], { type: mime }) : new Blob([buffer])
   }
 
   async function _writeFile(owner, repo, path, base64Content, sha, message) {
