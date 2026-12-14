@@ -32,12 +32,41 @@ function reset(){
   $("agree").checked=false;
   update();
 }
+let review, reviewSeq=0;
+$("review").onchange=async ()=>{
+  const turn=++reviewSeq;
+  const file=$("review").files[0];
+  review=null;
+  $("context").textContent="";
+  $("observation").readOnly=false;
+  $("draft").disabled=!!file;
+  if(!file) return;
+  try {
+    if(file.size>32768) throw Error();
+    const t=JSON.parse(await file.text());
+    if(turn!==reviewSeq) return;
+    if(t.kind!=="local-review" || t.v!==1 || !actions.has(t.action)
+       || ![t.case,t.root,t.basis,t.authority].every(isHash)
+       || !Number.isSafeInteger(t.round) || t.round<1
+       || !Number.isSafeInteger(t.expires) || t.expires*1000<=Date.now()
+       || !/^[a-f0-9]{24}$/.test(t.observation)
+       || ($("observation").value && $("observation").value!==t.observation)) throw Error();
+    review={case:t.case,round:t.round,root:t.root,basis:t.basis,authority:t.authority,action:t.action};
+    $("context").textContent=actions.get(t.action)+" · 第 "+t.round+" 轮\n事项 "+t.case+"\n依据 "+t.basis;
+    $("observation").value=t.observation;
+    $("observation").readOnly=true;
+    $("draft").disabled=false;
+    status("待本机核验，本页没有执行权限。");
+  } catch {
+    if(turn===reviewSeq) status("核对单无效、已过期或与观察编号不符。");
+  }
+};
 $("draft").onclick=()=>{
   const observation=$("observation").value;
   if(/[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(note().replaceAll("\n",""))) return status("意见包含不可见控制字符，请清理后重试。");
   if(observation && !/^[a-f0-9]{24}$/.test(observation)) return status("请核对观察编号。");
   if(!note()) return status("请填写不超过 4000 字节的反馈。");
-  download("feedback-draft",{kind:"feedback-draft",observation,feedback:note()});
+  download("feedback-draft",{kind:"feedback-draft",observation,feedback:note(),...(review?{review}:{})});
   status("已保存反馈草稿。请交给本机操作端核对，当前尚未授权执行。");
 };
 $("ticket").onchange=async ()=>{

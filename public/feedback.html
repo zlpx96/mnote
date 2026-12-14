@@ -11,6 +11,10 @@
   <h1>反馈与确认</h1>
   <p>先保存处理意见，再把草稿交给本机操作端。核对最新稿件和动作后，由本人确认。</p>
   <section>
+    <label for="review">导入责任节点核对单（可选）</label>
+    <input type="file" id="review" accept=".json">
+    <output id="context" aria-live="polite"></output>
+    <small>导入后，草稿会绑定本轮对象和版本。页面只预览，签名和权限由本机操作端核验。</small>
     <label for="observation">观察编号（可选）</label>
     <input id="observation" maxlength="24" placeholder="来自人工介入详情的 24 位编号">
     <label for="note">处理意见</label>
