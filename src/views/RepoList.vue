@@ -18,6 +18,8 @@
         <button class="icon-btn" @click="handleReset" title="重置 Token">⚙</button>
       </div>
     </header>
+    <a href="./feedback.html" target="_blank" rel="noopener noreferrer"
+       style="display:block;padding:12px 16px;color:var(--primary-color,#086558)">人工介入 · 反馈与确认 ↗</a>
 
     <p v-if="addAllError" class="add-all-error">{{ addAllError }}</p>
 

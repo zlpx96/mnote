@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>人工介入 · 反馈与确认</title>
+<link rel="stylesheet" href="feedback.css">
+<main>
+  <header>WAVE　/　人工介入　·　隔离演练</header>
+  <h1>反馈与确认</h1>
+  <p>文件只在本机处理。可先保存意见，也可导入责任端提供的确认单，核对后单独签名。</p>
+  <section>
+    <label for="observation">观察编号（可选）</label>
+    <input id="observation" maxlength="24" placeholder="来自人工介入详情的 24 位编号">
+    <label for="note">处理意见</label>
+    <textarea rows="5" id="note" placeholder="写下需要核对的内容和修改要求" maxlength="4000"></textarea>
+    <button id="draft">保存反馈草稿</button>
+    <small>草稿没有执行权限。观察编号只供查找，不用于授权。</small>
+  </section>
+  <section>
+    <h2>核对单次动作</h2>
+    <label for="ticket">导入确认单（JSON）</label>
+    <input type="file" accept=".json" id="ticket">
+    <output id="summary"></output>
+    <label for="pin">从可信渠道另行取得的确认单 SHA-256</label>
+    <input id="pin" autocomplete="off" spellcheck="false" maxlength="64">
+    <label class="check"><input type="checkbox" id="agree">已核对事项、版本、处理意见与授权动作</label>
+    <button id="sign" disabled>验证本人并导出确认文件</button>
+    <small>只允许复检、续交原报告或对账归档。请通过受控渠道交给写入端，以责任节点的结果为准。</small>
+  </section>
+  <p role="status" aria-live="polite" id="status"></p>
+</main>
+<script type="module" src="feedback.mjs"></script>
+</html>
