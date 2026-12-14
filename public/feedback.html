@@ -7,9 +7,18 @@
 <title>人工介入 · 反馈与确认</title>
 <link rel="stylesheet" href="feedback.css">
 <main>
-  <header>WAVE　/　人工介入　·　隔离演练</header>
+  <header>WAVE　/　人工介入</header>
   <h1>反馈与确认</h1>
-  <p>先保存处理意见，再把草稿交给本机操作端。核对最新稿件和动作后，由本人确认。</p>
+  <details id="flow">
+    <summary>Flow · 单次复检</summary>
+    <p>打开 Console 查看当前版本，在核对页填写意见并确认。这里的草稿不会随链接发送。</p>
+    <div id="address">
+      <label for="console">Console 的局域网或 Tailscale 地址</label>
+      <input id="console" type="url" autocomplete="url" placeholder="http://主机:端口" spellcheck="false">
+    </div>
+    <button id="open-flow" type="button">打开复检核对页</button>
+  </details>
+  <h2>本地反馈草稿</h2>
   <section>
     <label for="review">导入责任节点核对单（可选）</label>
     <input type="file" id="review" accept=".json">
@@ -23,7 +32,7 @@
     <small>页面不会派单或发布。观察编号仅用于核对，留空时请在操作端仔细核对事项。</small>
   </section>
   <details id="browser" hidden>
-    <summary>可选 · 使用已登记的浏览器通行密钥</summary>
+    <summary>隔离演练 · 使用已登记的浏览器通行密钥</summary>
     <label for="ticket">导入确认单（JSON）</label>
     <input type="file" accept=".json" id="ticket">
     <output id="summary"></output>

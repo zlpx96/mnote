@@ -1,4 +1,4 @@
-// Source of the static Console and mnote handoff. No API or persistent storage.
+// Console and mnote share a draft editor. Only explicit navigation leaves this page.
 const $ = id => document.getElementById(id);
 const utf8 = s => new TextEncoder().encode(s);
 const hex = bytes => Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2,"0")).join("");
@@ -14,6 +14,27 @@ const secure = location.protocol==="https:" && isSecureContext && window.top===w
 let ticket, pending=false, seq=0;
 if(/^#[0-9a-f]{24}$/.test(location.hash)) $("observation").value=location.hash.slice(1);
 $("browser").hidden=!secure;
+const inConsole=location.pathname==="/static/feedback.html";
+$("address").hidden=inConsole;
+$("open-flow").onclick=()=>{
+  try {
+    const site=new URL(inConsole ? location.origin : $("console").value.trim());
+    const host=site.hostname;
+    const internal=/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)/.test(host)
+        && /^(\d+\.){3}\d+$/.test(host);
+    if(!/^https?:$/.test(site.protocol) || site.username || site.password ||
+       site.pathname!=="/" || site.search || site.hash ||
+       (!inConsole && !internal && !host.endsWith(".ts.net") && !host.endsWith(".local") &&
+         !/^[a-z0-9-]+$/.test(host))) throw Error();
+    const url=new URL("/flow-review/",site.origin);
+    const id=$("observation").value;
+    if(id && !/^[a-f0-9]{24}$/.test(id)) throw Error();
+    if(id) url.searchParams.set("observation",id);
+    window.open(url.href,"_blank","noopener,noreferrer");
+  } catch {
+    status("请核对 Console 的内网地址与观察编号。地址只需协议、主机和端口。");
+  }
+};
 function download(name, data) {
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));
