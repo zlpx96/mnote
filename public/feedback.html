@@ -9,17 +9,17 @@
 <main>
   <header>WAVE　/　人工介入　·　隔离演练</header>
   <h1>反馈与确认</h1>
-  <p>文件只在本机处理。可先保存意见，也可导入责任端提供的确认单，核对后单独签名。</p>
+  <p>先保存处理意见，再把草稿交给本机操作端。核对最新稿件和动作后，由本人确认。</p>
   <section>
     <label for="observation">观察编号（可选）</label>
     <input id="observation" maxlength="24" placeholder="来自人工介入详情的 24 位编号">
     <label for="note">处理意见</label>
     <textarea rows="5" id="note" placeholder="写下需要核对的内容和修改要求" maxlength="4000"></textarea>
     <button id="draft">保存反馈草稿</button>
-    <small>草稿没有执行权限。观察编号只供查找，不用于授权。</small>
+    <small>页面不会派单或发布。观察编号仅用于核对，留空时请在操作端仔细核对事项。</small>
   </section>
-  <section>
-    <h2>核对单次动作</h2>
+  <details id="browser" hidden>
+    <summary>可选 · 使用已登记的浏览器通行密钥</summary>
     <label for="ticket">导入确认单（JSON）</label>
     <input type="file" accept=".json" id="ticket">
     <output id="summary"></output>
@@ -28,7 +28,7 @@
     <label class="check"><input type="checkbox" id="agree">已核对事项、版本、处理意见与授权动作</label>
     <button id="sign" disabled>验证本人并导出确认文件</button>
     <small>只允许复检、续交原报告或对账归档。请通过受控渠道交给写入端，以责任节点的结果为准。</small>
-  </section>
+  </details>
   <p role="status" aria-live="polite" id="status"></p>
 </main>
 <script type="module" src="feedback.mjs"></script>

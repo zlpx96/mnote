@@ -6,6 +6,6 @@ Learn more about IDE Support for Vue in the [Vue Docs Scaling up Guide](https://
 
 ## 人工介入
 
-设置页和仓库列表均可打开 `feedback.html`，无需 GitHub 或 Gitee Token。它是独立的本地文件页面，不能派单、发稿或写入仓库。意见可先导出为无授权草稿。隔离确认需使用预先登记的专用 HTTPS 来源与设备，从独立渠道取得确认单摘要，核对单次动作和稿件版本，签名后通过受控渠道交回写入端。不要在多项目共享域部署正式签名入口。
+设置页和仓库列表均可打开 `feedback.html`，无需 GitHub 或 Gitee Token。它是独立的本地文件页面，不能派单、发稿或写入仓库。意见导出为无授权草稿，交给 wave-engine 受限本机操作端核对。只需准备草稿时无需 HTTPS、通行密钥或 Token。确认时请核对稿件版本、轮次、责任节点和具体动作。签署后再交给唯一写入端。仅可选的浏览器签名演练需预先登记专用 HTTPS 来源与设备、核对独立渠道提供的确认单摘要。不要在多项目共享域部署正式签名入口。
 
 页面由 wave-engine 的 `console/static/feedback.{html,css,mjs}` 同步至 `public/`。三文件一起更新，逐字节比对后构建。Chrome 演练使用 wave-engine 的 `tests/test_feedback_confirmation.py`，把 `WAVE_FEEDBACK_ASSETS` 指向构建输出目录。此页面不接管移动派单。

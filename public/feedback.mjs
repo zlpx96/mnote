@@ -13,7 +13,7 @@ const status = msg => { $("status").textContent=msg; };
 const secure = location.protocol==="https:" && isSecureContext && window.top===window && !!window.PublicKeyCredential;
 let ticket, pending=false, seq=0;
 if(/^#[0-9a-f]{24}$/.test(location.hash)) $("observation").value=location.hash.slice(1);
-if(!secure) status("当前环境仅支持反馈草稿。签名需在受信的 HTTPS 页面使用已登记的通行密钥。");
+$("browser").hidden=!secure;
 function download(name, data) {
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));
@@ -34,10 +34,11 @@ function reset(){
 }
 $("draft").onclick=()=>{
   const observation=$("observation").value;
+  if(/[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(note().replaceAll("\n",""))) return status("意见包含不可见控制字符，请清理后重试。");
   if(observation && !/^[a-f0-9]{24}$/.test(observation)) return status("请核对观察编号。");
   if(!note()) return status("请填写不超过 4000 字节的反馈。");
   download("feedback-draft",{kind:"feedback-draft",observation,feedback:note()});
-  status("已导出未授权草稿。未提交决定。");
+  status("已保存反馈草稿。请交给本机操作端核对，当前尚未授权执行。");
 };
 $("ticket").onchange=async ()=>{
   const turn=++seq;
