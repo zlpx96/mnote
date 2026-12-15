@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mnote-v1'
+const CACHE_NAME = 'mnote-v2'
 
 self.addEventListener('install', (e) => {
   e.waitUntil(

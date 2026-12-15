@@ -2,8 +2,6 @@
   <div class="setup-page">
     <div class="setup-card">
       <h1>mnote</h1>
-    <a href="./feedback.html" target="_blank" rel="noopener noreferrer"
-       style="display:block;padding:12px 16px;color:var(--primary-color,#086558)">人工介入 · 反馈与确认 ↗</a>
 
       <div class="platform-tabs">
         <button
